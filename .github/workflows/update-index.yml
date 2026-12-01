@@ -1,0 +1,37 @@
+name: Monthly Visual Index Builder
+
+on:
+  schedule:
+    # Runs automatically on the 1st of every month at 04:00 UTC
+    - cron: '0 4 1 * *'
+  workflow_dispatch: # Lets you click a "Run workflow" button anytime manually
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: pip install requests pillow numpy ai-edge-litert
+
+      - name: Build embeddings index
+        run: python build_index.py
+
+      - name: Publish to GitHub Release (latest)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: PocketRelic Visual Index (Latest)
+          files: |
+            embeddings.bin
+            embeddings_index.json
